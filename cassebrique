@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Casse-Brique Mario & Luigi</title>
+<style>
+  body {
+    background: #111;
+    text-align: center;
+    color: white;
+    font-family: Arial;
+  }
+  canvas {
+    background: #222;
+    border: 3px solid white;
+  }
+</style>
+</head>
+<body>
+
+<h2>🎮 Casse-Brique Mario & Luigi – Cadeaux TikTok 🎁</h2>
+<canvas id="game" width="800" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+// Balle
+let ball = {
+  x: 400,
+  y: 250,
+  dx: 4,
+  dy: 4,
+  r: 8
+};
+
+// Mario (bas)
+let mario = { x: 350, y: 470, w: 100, h: 15 };
+
+// Luigi (haut)
+let luigi = { x: 350, y: 15, w: 100, h: 15 };
+
+// Cadeaux TikTok
+let gifts = [];
+for (let i = 0; i < 5; i++) {
+  gifts.push({
+    x: 120 + i * 120,
+    y: 200,
+    w: 60,
+    h: 30,
+    active: true
+  });
+}
+
+// Contrôles
+let keys = {};
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+// Déplacements
+function movePaddles() {
+  if (keys["ArrowLeft"] && mario.x > 0) mario.x -= 6;
+  if (keys["ArrowRight"] && mario.x + mario.w < canvas.width) mario.x += 6;
+
+  if (keys["a"] && luigi.x > 0) luigi.x -= 6;
+  if (keys["d"] && luigi.x + luigi.w < canvas.width) luigi.x += 6;
+}
+
+// Collisions
+function collision(rect) {
+  return (
+    ball.x + ball.r > rect.x &&
+    ball.x - ball.r < rect.x + rect.w &&
+    ball.y + ball.r > rect.y &&
+    ball.y - ball.r < rect.y + rect.h
+  );
+}
+
+function update() {
+  movePaddles();
+
+  ball.x += ball.dx;
+  ball.y += ball.dy;
+
+  // Murs
+  if (ball.x < 0 || ball.x > canvas.width) ball.dx *= -1;
+  if (ball.y < 0 || ball.y > canvas.height) ball.dy *= -1;
+
+  // Mario / Luigi
+  if (collision(mario) || collision(luigi)) {
+    ball.dy *= -1;
+  }
+
+  // Cadeaux
+  gifts.forEach(g => {
+    if (g.active && collision(g)) {
+      g.active = false
